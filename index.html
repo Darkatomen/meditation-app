@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161c">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ticho">
+  <meta name="description" content="Jednoduchý meditační časovač s jemným zvukem.">
+  <title>Ticho – meditace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main id="app">
+
+  <!-- ============================ NASTAVENÍ ČASU ============================ -->
+  <section id="setup" class="screen active" aria-label="Nová meditace">
+    <header class="topbar">
+      <button class="icon-btn" id="openHistory" aria-label="Historie">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+      <h1 class="brand">Ticho</h1>
+      <button class="icon-btn" id="openSettings" aria-label="Nastavení zvuku">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <div class="dial-wrap">
+      <div class="dial-box">
+        <svg id="dial" class="dial" viewBox="0 0 300 300" role="slider" aria-label="Délka meditace" tabindex="0">
+          <circle class="dial-track" cx="150" cy="150" r="128"/>
+          <circle class="dial-arc" id="dialArc" cx="150" cy="150" r="128" transform="rotate(-90 150 150)"/>
+          <circle class="dial-knob" id="dialKnob" cx="150" cy="22" r="14"/>
+        </svg>
+        <div class="dial-center">
+          <div class="dial-value" id="dialValue">20</div>
+          <div class="dial-unit" id="dialUnit">minut</div>
+        </div>
+      </div>
+      <div class="stepper">
+        <button class="round-btn" id="minus" aria-label="O minutu méně">−</button>
+        <span class="muted small">táhni po kruhu</span>
+        <button class="round-btn" id="plus" aria-label="O minutu více">+</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-label">Délka</div>
+      <div class="chips" id="presets"></div>
+    </div>
+    <div class="group">
+      <div class="group-label">Příprava</div>
+      <div class="chips" id="preps"></div>
+    </div>
+
+    <button class="primary-btn" id="start">Začít</button>
+  </section>
+
+  <!-- ============================ MEDITACE ============================ -->
+  <section id="session" class="screen" aria-label="Meditace">
+    <div class="session-main">
+      <div class="ring-box">
+        <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="ring-track" cx="150" cy="150" r="128"/>
+          <circle class="ring-arc" id="ringArc" cx="150" cy="150" r="128" transform="rotate(-90 150 150)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="session-label" id="sessionLabel"></div>
+          <div class="session-time" id="sessionTime"></div>
+          <div class="session-sub" id="sessionSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-hint" id="sessionHint">Ťukni kamkoli pro pozastavení</div>
+
+    <div class="pause-panel" id="pausePanel">
+      <button class="primary-btn" id="resume">Pokračovat</button>
+      <div class="row">
+        <button class="secondary-btn" id="pausePlus5">+5 min</button>
+        <button class="hold-btn" id="holdEnd"><span>Podrž pro ukončení</span></button>
+      </div>
+      <p class="note" id="autoEndNote"></p>
+    </div>
+  </section>
+
+  <!-- ============================ SHRNUTÍ ============================ -->
+  <section id="summary" class="screen" aria-label="Shrnutí">
+    <div class="summary-main">
+      <div class="summary-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="dot" cx="50" cy="50" r="6"/></svg>
+      </div>
+      <h2 id="summaryTitle">Meditace dokončena</h2>
+      <div class="summary-big" id="summaryBig">20 min</div>
+      <div class="muted" id="summarySub"></div>
+      <div class="summary-stats" id="summaryStats"></div>
+    </div>
+    <div class="summary-actions">
+      <button class="secondary-btn wide" id="summaryPlus5">+5 min</button>
+      <button class="primary-btn" id="summaryDone">Hotovo</button>
+    </div>
+  </section>
+
+  <!-- ============================ NASTAVENÍ ZVUKU ============================ -->
+  <section id="settings" class="screen sheet" aria-label="Nastavení">
+    <header class="topbar">
+      <button class="icon-btn back" data-back aria-label="Zpět">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Zvuk</h2>
+      <span class="icon-btn-spacer"></span>
+    </header>
+
+    <p class="muted small intro">Zvuk zazní na začátku meditace (po přípravě) a na konci. Začne skoro neslyšně a pozvolna se zesílí.</p>
+
+    <div class="sound-list" id="soundList"></div>
+
+    <div class="setting">
+      <div class="setting-head"><label for="volume">Cílová hlasitost</label><span id="volumeVal"></span></div>
+      <input type="range" id="volume" min="5" max="100" step="5">
+    </div>
+    <div class="setting">
+      <div class="setting-head"><label for="fadeIn">Délka náběhu</label><span id="fadeInVal"></span></div>
+      <input type="range" id="fadeIn" min="1" max="30" step="1">
+      <p class="muted small">Jak dlouho trvá, než zvuk z ticha dosáhne cílové hlasitosti.</p>
+    </div>
+    <div class="setting">
+      <div class="setting-head"><label for="length">Celková délka zvuku</label><span id="lengthVal"></span></div>
+      <input type="range" id="length" min="5" max="40" step="1">
+      <p class="muted small">Potom zvuk plynule utichne.</p>
+    </div>
+
+    <button class="secondary-btn wide" id="preview">▶ Přehrát ukázku</button>
+
+    <div class="tips">
+      <h3>Tipy</h3>
+      <ul>
+        <li>Přidej si aplikaci na plochu (Safari: Sdílet → Přidat na plochu, Chrome: ⋮ → Přidat na plochu). Poběží na celou obrazovku a i offline.</li>
+        <li>Během meditace nech telefon odemčený – aplikace drží displej zapnutý, ale úplně černý. Po zamčení telefonu by prohlížeč nemusel zvuk přehrát.</li>
+        <li>Na iPhonu zkontroluj, že není zapnutý tichý režim, a nastav hlasitost médií.</li>
+      </ul>
+    </div>
+    <p class="muted small center" id="version"></p>
+  </section>
+
+  <!-- ============================ HISTORIE ============================ -->
+  <section id="history" class="screen sheet" aria-label="Historie">
+    <header class="topbar">
+      <button class="icon-btn back" data-back aria-label="Zpět">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Historie</h2>
+      <span class="icon-btn-spacer"></span>
+    </header>
+
+    <div class="stats" id="stats"></div>
+    <div id="historyList" class="history-list"></div>
+    <button class="text-btn danger" id="clearHistory">Smazat celou historii</button>
+  </section>
+
+</main>
+</body>
+</html>
